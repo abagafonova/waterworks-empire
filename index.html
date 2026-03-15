@@ -1,0 +1,467 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Холера в губерниях Российской Империи</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=Spectral:ital,wght@0,300;0,400;0,600;1,300&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --cream: #f5f0e8;
+    --parchment: #ede4ce;
+    --ink: #1a1208;
+    --sepia: #6b4c2a;
+    --rust: #8b2e0e;
+    --gold: #c9932a;
+    --c1: #fff7bc; --c2: #fec44f; --c3: #fe9929;
+    --c4: #d95f0e; --c5: #993404; --c6: #67000d;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background: var(--cream);
+    color: var(--ink);
+    font-family: 'Spectral', serif;
+    padding: 40px 20px 60px;
+    max-width: 1100px;
+    margin: 0 auto;
+  }
+  header {
+    text-align: center;
+    border-bottom: 2px solid var(--gold);
+    padding-bottom: 24px;
+    margin-bottom: 32px;
+  }
+  header h1 {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.9rem;
+    color: var(--sepia);
+    margin-bottom: 6px;
+  }
+  header p {
+    font-size: 0.85rem;
+    color: var(--sepia);
+    opacity: 0.7;
+    font-style: italic;
+  }
+  .note {
+    background: rgba(201,147,42,0.08);
+    border-left: 3px solid var(--gold);
+    padding: 12px 16px;
+    font-size: 0.82rem;
+    color: var(--sepia);
+    margin-bottom: 28px;
+    line-height: 1.7;
+  }
+  .scale-legend {
+    display: flex;
+    gap: 20px;
+    margin-bottom: 28px;
+    flex-wrap: wrap;
+  }
+  .scale-legend > div {
+    flex: 1;
+    min-width: 200px;
+    background: white;
+    border: 1px solid rgba(201,147,42,0.3);
+    border-radius: 4px;
+    padding: 12px 14px;
+  }
+  .scale-legend h4 {
+    font-family: 'Playfair Display', serif;
+    font-size: 0.78rem;
+    color: var(--gold);
+    margin-bottom: 8px;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+  }
+  .scale-row {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin-bottom: 3px;
+    font-size: 0.72rem;
+  }
+  .swatch {
+    width: 18px;
+    height: 11px;
+    border: 1px solid rgba(0,0,0,0.15);
+    flex-shrink: 0;
+  }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.82rem;
+    background: white;
+    box-shadow: 0 2px 12px rgba(0,0,0,0.06);
+  }
+  thead tr {
+    background: var(--sepia);
+    color: var(--parchment);
+  }
+  thead th {
+    padding: 10px 10px;
+    text-align: left;
+    font-family: 'Playfair Display', serif;
+    font-weight: 400;
+    font-size: 0.78rem;
+    letter-spacing: 0.03em;
+    border-right: 1px solid rgba(255,255,255,0.15);
+  }
+  thead th:last-child { border-right: none; }
+
+  tbody tr { border-bottom: 1px solid rgba(201,147,42,0.15); }
+  tbody tr:hover { background: rgba(201,147,42,0.04); }
+  tbody td {
+    padding: 8px 10px;
+    vertical-align: middle;
+    border-right: 1px solid rgba(201,147,42,0.1);
+  }
+  tbody td:last-child { border-right: none; }
+
+  .rank { font-weight: 600; color: var(--sepia); width: 32px; }
+  .gubern-name { font-weight: 600; }
+  .gubern-num { font-size: 0.68rem; opacity: 0.5; margin-left: 4px; }
+
+  .cell-value {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 0.75rem;
+  }
+  .level-bar {
+    display: inline-block;
+    height: 8px;
+    border-radius: 2px;
+    min-width: 4px;
+    flex-shrink: 0;
+  }
+
+  .score-bar-wrap {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .score-bar {
+    height: 8px;
+    border-radius: 2px;
+    background: linear-gradient(to right, #fec44f, #bd0026);
+  }
+  .score-num { font-size: 0.7rem; opacity: 0.6; }
+
+  .stability {
+    text-align: center;
+    font-size: 0.85rem;
+    color: var(--rust);
+    letter-spacing: -2px;
+  }
+
+  .waterworks-cell {
+    font-size: 0.7rem;
+    line-height: 1.5;
+  }
+  .ww-tag {
+    display: inline-block;
+    background: rgba(42,110,61,0.1);
+    border: 1px solid rgba(42,110,61,0.3);
+    color: #1a4a28;
+    border-radius: 2px;
+    padding: 1px 5px;
+    margin: 1px 2px 1px 0;
+    font-size: 0.65rem;
+  }
+  .ww-none {
+    color: var(--rust);
+    font-style: italic;
+    opacity: 0.6;
+    font-size: 0.7rem;
+  }
+
+  .top3 { background: rgba(255,247,200,0.4) !important; }
+  .persistent { background: rgba(180,40,20,0.04) !important; }
+
+  .section-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.1rem;
+    color: var(--sepia);
+    margin: 36px 0 14px;
+    border-bottom: 1px solid rgba(201,147,42,0.3);
+    padding-bottom: 8px;
+  }
+
+  .insight-box {
+    background: white;
+    border: 1px solid rgba(201,147,42,0.3);
+    border-radius: 4px;
+    padding: 16px 18px;
+    margin: 20px 0;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    gap: 16px;
+  }
+  .insight-item h4 {
+    font-family: 'Playfair Display', serif;
+    font-size: 0.8rem;
+    color: var(--gold);
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    margin-bottom: 6px;
+  }
+  .insight-item p {
+    font-size: 0.78rem;
+    line-height: 1.6;
+    color: var(--ink);
+  }
+  .insight-item strong { color: var(--rust); }
+
+  footer {
+    margin-top: 40px;
+    text-align: center;
+    font-size: 0.72rem;
+    color: var(--sepia);
+    opacity: 0.5;
+    font-style: italic;
+    border-top: 1px solid rgba(201,147,42,0.2);
+    padding-top: 16px;
+  }
+
+  /* ============================================================
+     MOBILE & TABLET — Android + iOS
+     ============================================================ */
+  @media (max-width: 768px) {
+    body { padding: 16px 10px 40px; }
+
+    header h1 { font-size: 1.3rem; }
+    header p { font-size: 0.75rem; }
+
+    .note { font-size: 0.76rem; padding: 10px 12px; }
+
+    /* Stacked legend cards */
+    .scale-legend { flex-direction: column; gap: 10px; }
+    .scale-legend > div { min-width: unset; }
+    .scale-legend h4 { font-size: 0.72rem; }
+    .scale-row { font-size: 0.68rem; }
+
+    .section-title { font-size: 0.95rem; margin: 24px 0 10px; }
+
+    /* Scrollable table wrapper */
+    .table-scroll-wrap {
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      border: 1px solid rgba(201,147,42,0.2);
+      border-radius: 4px;
+    }
+    table { font-size: 0.7rem; min-width: 700px; }
+    thead th { padding: 8px 7px; font-size: 0.68rem; }
+    tbody td { padding: 6px 7px; }
+    .ww-tag { font-size: 0.6rem; }
+
+    /* Insight grid → single column */
+    .insight-box { grid-template-columns: 1fr; gap: 12px; padding: 12px; }
+    .insight-item h4 { font-size: 0.75rem; }
+    .insight-item p { font-size: 0.73rem; }
+  }
+
+  @media (max-width: 480px) {
+    body { padding: 12px 8px 32px; }
+    header h1 { font-size: 1.1rem; }
+    table { font-size: 0.64rem; min-width: 620px; }
+    thead th { padding: 7px 5px; font-size: 0.62rem; }
+    tbody td { padding: 5px 5px; }
+    .score-bar { max-width: 50px; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>Холера в губерниях Российской Империи</h1>
+  <p>Сводный рейтинг по трём периодам эпидемий · Источник: «История эпидемий в России» (табл. 8, 9, 10)</p>
+</header>
+
+<div class="note">
+  <strong>Методика:</strong> Рейтинг рассчитан на основе трёх карт из книги «История эпидемий в России» по визуально считанным уровням интенсивности заболеваемости.
+  Совокупный балл — сумма нормализованных значений по каждому периоду (шкала 0–1).
+  Столбец «Устойчивость» показывает, в скольких из трёх периодов губерния входила в верхнюю половину шкалы.
+  <br><strong>Примечание:</strong> Данные приблизительны и будут уточнены после оцифровки отчётов Медицинского департамента МВД.
+</div>
+
+<div class="scale-legend">
+  <div>
+    <h4>Табл. 8 · 1823–1872 гг. (по Г.И. Архангельскому)</h4>
+    <div class="scale-row"><div class="swatch" style="background:#ffffd4"></div> 1 — 0–15‰ заболевших</div>
+    <div class="scale-row"><div class="swatch" style="background:#fed976"></div> 2 — 15–30‰</div>
+    <div class="scale-row"><div class="swatch" style="background:#fd8d3c"></div> 3 — 30–45‰</div>
+    <div class="scale-row"><div class="swatch" style="background:#f03b20"></div> 4 — 45–65‰</div>
+    <div class="scale-row"><div class="swatch" style="background:#bd0026"></div> 5 — 65–75‰</div>
+    <div class="scale-row"><div class="swatch" style="background:#800026"></div> 6 — 75–90‰</div>
+  </div>
+  <div>
+    <h4>Табл. 9 · 1892 г. (по Б.В. Владыкину)</h4>
+    <div class="scale-row"><div class="swatch" style="background:#ffffb2"></div> 1–2 — менее 1 на 1000</div>
+    <div class="scale-row"><div class="swatch" style="background:#fed976"></div> 3 — 1–5 на 1000</div>
+    <div class="scale-row"><div class="swatch" style="background:#feb24c"></div> 4 — 5–10 на 1000</div>
+    <div class="scale-row"><div class="swatch" style="background:#fd8d3c"></div> 5 — 10–15 на 1000</div>
+    <div class="scale-row"><div class="swatch" style="background:#f03b20"></div> 6 — 15–25 на 1000</div>
+    <div class="scale-row"><div class="swatch" style="background:#bd0026"></div> 7 — 25–50 на 1000</div>
+  </div>
+  <div>
+    <h4>Табл. 10 · 1910 г. (Мед. деп. МВД)</h4>
+    <div class="scale-row"><div class="swatch" style="background:#ffffb2"></div> 1–2 — менее 5 на 10 000</div>
+    <div class="scale-row"><div class="swatch" style="background:#fed976"></div> 3 — 5–15 на 10 000</div>
+    <div class="scale-row"><div class="swatch" style="background:#feb24c"></div> 4 — 15–25 на 10 000</div>
+    <div class="scale-row"><div class="swatch" style="background:#fd8d3c"></div> 5 — 25–50 на 10 000</div>
+    <div class="scale-row"><div class="swatch" style="background:#f03b20"></div> 6 — 50–75 на 10 000</div>
+    <div class="scale-row"><div class="swatch" style="background:#bd0026"></div> 7 — 75–100 на 10 000</div>
+    <div class="scale-row"><div class="swatch" style="background:#67000d"></div> 8 — более 100 на 10 000</div>
+  </div>
+</div>
+
+<h2 class="section-title">Топ-20 губерний по совокупной интенсивности холеры</h2>
+
+<div class="table-scroll-wrap">
+<table>
+<thead>
+  <tr>
+    <th>#</th>
+    <th>Губерния</th>
+    <th>1823–1872</th>
+    <th>1892</th>
+    <th>1910</th>
+    <th>Балл</th>
+    <th>Устойч.</th>
+    <th>Водопроводы к 1892 г.</th>
+    <th title="Города с водопроводами, построенными после 1892 г.">Водопроводы<br>после 1892 г.</th>
+    <th title="Все города с водопроводами в губернии">Все водопр.<br>в губернии</th>
+  </tr>
+</thead>
+<tbody id="table-body"></tbody>
+</table>
+</div>
+
+<div class="insight-box">
+  <div class="insight-item">
+    <h4>Зона стабильно высокой холеры</h4>
+    <p>Только <strong>Область Войска Донского</strong> показывает высокую интенсивность во все три периода.
+    Волжско-Каспийский коридор (Саратовская, Астраханская, Самарская) — хронически опасная зона.</p>
+  </div>
+  <div class="insight-item">
+    <h4>Водопроводы и холера</h4>
+    <p>В губерниях из топ-10 к 1892 г. водопроводы имелись лишь в крупных городах:
+    <strong>Одесса, Харьков, Саратов, Херсон, Николаев</strong>.
+    В большинстве губерний — особенно на юге и юго-востоке — городских водопроводов не было.</p>
+  </div>
+  <div class="insight-item">
+    <h4>После 1892 года</h4>
+    <p>Рост водопроводного строительства 1892–1913 гг. совпадает с общим снижением смертности от холеры.
+    К 1910 г. большинство губерний центра и запада показывают низкие уровни,
+    тогда как юг и Кавказ остаются зонами риска.</p>
+  </div>
+</div>
+
+<script>
+const data = [
+  {id:47,name:"Обл. Войска Донского",v23:4,l23:"45–65‰",v92:6,l92:"15–25",v10:5,l10:"25–50",score:2.15,high:3,ww:[],
+   p3:[],all:["Новочеркасск (до 1870)","Ростов-на-Дону (частный кап.)","Таганрог (1870–1892)"]},
+  {id:35,name:"Саратовская",v23:3,l23:"30–45‰",v92:7,l92:"25–50",v10:5,l10:"25–50",score:2.12,high:2,ww:["Саратов (1870–92)","Царицын (1870–92)","Хвалынск (1870–92)"],
+   p3:["Балашов","Камышин"],all:["Саратов (1870–92)","Царицын (1870–92)","Хвалынск (1870–92)","Балашов (после 1892)","Камышин (после 1892)","Аткарск (частный кап.)","Кузнецк (частный кап.)","Вольск (частный кап.)"]},
+  {id:2,name:"Астраханская",v23:2,l23:"15–30‰",v92:7,l92:"25–50",v10:6,l10:"50–75",score:2.08,high:2,ww:["Астрахань (частный кап.)"],
+   p3:[],all:["Астрахань (частный кап.)"]},
+  {id:53,name:"Кубанская",v23:3,l23:"30–45‰",v92:4,l92:"5–10",v10:8,l10:">100",score:2.07,high:2,ww:[],
+   p3:["Екатеринодар","Новороссийск"],all:["Екатеринодар (после 1892)","Новороссийск (после 1892)","Армавир (1870–92)","Майкоп (частный кап.)"]},
+  {id:44,name:"Херсонская",v23:5,l23:"65–75‰",v92:6,l92:"15–25",v10:3,l10:"5–15",score:2.06,high:2,ww:["Одесса (1870–92)","Николаев (1870–92)","Херсон (1870–92)"],
+   p3:["Елисаветград","Николаев","Тирасполь"],all:["Одесса (1870–92)","Херсон (1870–92)","Елисаветград (после 1892)","Николаев (после 1892)","Тирасполь (после 1892)"]},
+  {id:18,name:"Екатеринославская",v23:3,l23:"30–45‰",v92:6,l92:"15–25",v10:5,l10:"25–50",score:1.98,high:2,ww:["Екатеринослав (1870–92)"],
+   p3:["Екатеринослав","Мариуполь"],all:["Екатеринослав (после 1892)","Мариуполь (после 1892)","Луганск (1870–92)","Бахмут (частный кап.)"]},
+  {id:52,name:"Дагестанская",v23:3,l23:"30–45‰",v92:4,l92:"5–10",v10:7,l10:"75–100",score:1.95,high:2,ww:[],
+   p3:["Петровск"],all:["Петровск (после 1892)","Темир-Хан-Шура (1870–92)"]},
+  {id:30,name:"Полтавская",v23:4,l23:"45–65‰",v92:5,l92:"10–15",v10:4,l10:"15–25",score:1.88,high:2,ww:[],
+   p3:["Константиноград","Полтава"],all:["Константиноград (после 1892)","Полтава (после 1892)"]},
+  {id:43,name:"Харьковская",v23:4,l23:"45–65‰",v92:5,l92:"10–15",v10:4,l10:"15–25",score:1.88,high:2,ww:["Харьков (1870–92)","Сумы (1870–92)"],
+   p3:["Славянск","Сумы"],all:["Харьков (1870–92)","Славянск (после 1892)","Сумы (после 1892)"]},
+  {id:33,name:"Самарская",v23:2,l23:"15–30‰",v92:6,l92:"15–25",v10:5,l10:"25–50",score:1.81,high:2,ww:["Самара (частный кап.)"],
+   p3:["Бузулук"],all:["Самара (частный кап.)","Бузулук (после 1892)","Бугуруслан (частный кап.)","Бугульма (частный кап.)"]},
+  {id:38,name:"Таврическая",v23:4,l23:"45–65‰",v92:5,l92:"10–15",v10:2,l10:"1–5",score:1.63,high:2,ww:[],
+   p3:["Балаклава","Керчь-Еникале","Симферополь"],all:["Балаклава (после 1892)","Керчь-Еникале (после 1892)","Симферополь (после 1892)","Бахчисарай (до 1870)","Евпатория (1870–92)","Карасубазар (1870–92)","Перекоп (частный кап.)","Феодосия (частный кап.)","Ялта (1870–92)"]},
+  {id:54,name:"Ставропольская",v23:3,l23:"30–45‰",v92:4,l92:"5–10",v10:4,l10:"15–25",score:1.57,high:1,ww:[],
+   p3:[],all:["Ставрополь (до 1870)"]},
+  {id:55,name:"Терская",v23:3,l23:"30–45‰",v92:3,l92:"1–5",v10:5,l10:"25–50",score:1.55,high:1,ww:[],
+   p3:[],all:["Кисловодск (ведомств.)","Пятигорск (ведомств.)","Грозный (1870–92)","Моздок (частный кап.)","Владикавказ (частный кап.)"]},
+  {id:16,name:"Воронежская",v23:2,l23:"15–30‰",v92:5,l92:"10–15",v10:4,l10:"15–25",score:1.55,high:1,ww:[],
+   p3:["Валуйки","Новохопёрск"],all:["Валуйки (после 1892)","Новохопёрск (после 1892)","Борисоглебск (до 1870)"]},
+  {id:24,name:"Нижегородская",v23:2,l23:"15–30‰",v92:5,l92:"10–15",v10:4,l10:"15–25",score:1.55,high:1,ww:["Нижний Новгород (многоэтапн.)"],
+   p3:["Горбатов","Починки"],all:["Нижний Новгород (многоэтапн.)","Горбатов (после 1892)","Починки (после 1892)"]},
+  {id:28,name:"Пензенская",v23:2,l23:"15–30‰",v92:5,l92:"10–15",v10:4,l10:"15–25",score:1.55,high:1,ww:[],
+   p3:["Пенза"],all:["Пенза (после 1892)"]},
+  {id:36,name:"Симбирская",v23:2,l23:"15–30‰",v92:5,l92:"10–15",v10:4,l10:"15–25",score:1.55,high:1,ww:[],
+   p3:[],all:["Симбирск (частный кап.)","Алатырь (1870–92)","Сенгилей (1870–92)"]},
+  {id:39,name:"Тамбовская",v23:2,l23:"15–30‰",v92:5,l92:"10–15",v10:4,l10:"15–25",score:1.55,high:1,ww:[],
+   p3:["Козлов","Моршанск","Спасск","Усмань"],all:["Козлов (после 1892)","Моршанск (после 1892)","Спасск (после 1892)","Усмань (после 1892)","Липецк (частный кап.)","Тамбов (частный кап.)"]},
+  {id:7,name:"Киевская",v23:3,l23:"30–45‰",v92:4,l92:"5–10",v10:3,l10:"5–15",score:1.45,high:1,ww:["Киев (частный кап.)"],
+   p3:[],all:["Киев (частный кап.)","Бердичев (1870–92)","Умань (1870–92)"]},
+  {id:22,name:"Курская",v23:3,l23:"30–45‰",v92:4,l92:"5–10",v10:3,l10:"5–15",score:1.45,high:1,ww:[],
+   p3:[],all:["Белгород (до 1870)","Курск (1870–92)"]},
+];
+
+const colors23 = ['','#ffffd4','#fed976','#fd8d3c','#f03b20','#bd0026','#800026'];
+const colors92 = ['','#ffffd4','#ffffb2','#fed976','#feb24c','#fd8d3c','#f03b20','#bd0026'];
+const colors10 = ['','#ffffd4','#ffffb2','#fed976','#feb24c','#fd8d3c','#f03b20','#bd0026','#67000d'];
+
+function cellHtml(val, label, colors) {
+  const color = colors[val] || '#eee';
+  return `<div class="cell-value">
+    <div class="level-bar" style="width:${val*5+4}px;background:${color}; border:1px solid rgba(0,0,0,0.15)"></div>
+    <span>${label}</span>
+  </div>`;
+}
+
+const tbody = document.getElementById('table-body');
+const maxScore = data[0].score;
+
+data.forEach((r, i) => {
+  const rank = i + 1;
+  const rowClass = rank <= 3 ? 'top3' : (r.high === 3 ? 'persistent' : '');
+  const stabilityDots = '●'.repeat(r.high);
+  const stabilityColor = r.high === 3 ? '#800026' : r.high === 2 ? '#d95f0e' : '#feb24c';
+  const barWidth = Math.round((r.score / maxScore) * 90);
+  const wwHtml = r.ww.length
+    ? r.ww.map(w => `<span class="ww-tag">${w}</span>`).join('')
+    : '<span class="ww-none">нет данных / нет водопроводов</span>';
+
+  const p3Html = r.p3.length
+    ? `<div style="font-weight:600;color:#1a4a28;margin-bottom:2px">${r.p3.length} гор.</div>` +
+      r.p3.map(w => `<span class="ww-tag" style="background:rgba(42,90,150,0.1);border-color:rgba(42,90,150,0.3);color:#1a2a4a">${w}</span>`).join('')
+    : '<span class="ww-none">нет</span>';
+
+  const allHtml = r.all.length
+    ? `<div style="font-weight:600;color:#1a4a28;margin-bottom:2px">${r.all.length} гор.</div>` +
+      r.all.map(w => `<span class="ww-tag">${w}</span>`).join('')
+    : '<span class="ww-none">нет данных</span>';
+
+  tbody.innerHTML += `<tr class="${rowClass}">
+    <td class="rank">${rank}</td>
+    <td class="gubern-name">${r.name}<span class="gubern-num">№${r.id}</span></td>
+    <td>${cellHtml(r.v23, r.l23, colors23)}</td>
+    <td>${cellHtml(r.v92, r.l92, colors92)}</td>
+    <td>${cellHtml(r.v10, r.l10, colors10)}</td>
+    <td>
+      <div class="score-bar-wrap">
+        <div class="score-bar" style="width:${barWidth}px"></div>
+        <span class="score-num">${r.score.toFixed(2)}</span>
+      </div>
+    </td>
+    <td class="stability" style="color:${stabilityColor}">${stabilityDots || '○'}</td>
+    <td class="waterworks-cell">${wwHtml}</td>
+    <td class="waterworks-cell">${p3Html}</td>
+    <td class="waterworks-cell">${allHtml}</td>
+  </tr>`;
+});
+</script>
+
+<footer>
+  Таблица составлена на основе карт «История эпидемий в России» (табл. 8–10). Значения интенсивности считаны визуально со штриховых карт.
+  Данные по водопроводам: «Водоснабжение и способы удаления нечистот в городах России» (СПб., 1912).
+</footer>
+
+</body>
+</html>
